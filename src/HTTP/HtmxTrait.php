@@ -2,23 +2,34 @@
 
 namespace Michalsn\CodeIgniterHtmx\HTTP;
 
-use InvalidArgumentException;
+use CodeIgniter\Exceptions\InvalidArgumentException;
 
 trait HtmxTrait
 {
+    /**
+     * @var list<non-empty-string>
+     */
     private array $swapOptions = [
         'innerHTML',
         'outerHTML',
+        'outerSync',
+        'innerMorph',
+        'outerMorph',
+        'textContent',
+        'before',
         'beforebegin',
+        'prepend',
         'afterbegin',
+        'append',
         'beforeend',
+        'after',
         'afterend',
         'delete',
         'none',
     ];
 
     /**
-     * Validate swap option
+     * Validate swap option.
      */
     private function validateSwap(string $option, string $field = 'swap'): bool
     {
@@ -29,7 +40,7 @@ trait HtmxTrait
                 'Option "%s" is not a valid variable for %s. A valid option has to be one of: %s',
                 $option,
                 $field,
-                implode(', ', $this->swapOptions)
+                implode(', ', $this->swapOptions),
             ));
         }
 

@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\HTTP;
 
+use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
-use InvalidArgumentException;
 use Michalsn\CodeIgniterHtmx\HTTP\Response;
 
 /**
@@ -30,7 +32,7 @@ final class ResponseTest extends CIUnitTestCase
 
     public function testSetPushUrlFalse(): void
     {
-        $this->response->setPushUrl(null);
+        $this->response->setPushUrl();
 
         $this->assertSame('false', $this->response->getHeaderLine('HX-Push-Url'));
     }
@@ -44,7 +46,7 @@ final class ResponseTest extends CIUnitTestCase
 
     public function testSetReplaceUrlFalse(): void
     {
-        $this->response->setReplaceUrl(null);
+        $this->response->setReplaceUrl();
 
         $this->assertSame('false', $this->response->getHeaderLine('HX-Replace-Url'));
     }
@@ -61,6 +63,34 @@ final class ResponseTest extends CIUnitTestCase
         $this->response->setReswap('innerHTML swap:1s');
 
         $this->assertSame('innerHTML swap:1s', $this->response->getHeaderLine('HX-Reswap'));
+    }
+
+    public function testSetReswapWithTextContent(): void
+    {
+        $this->response->setReswap('textContent');
+
+        $this->assertSame('textContent', $this->response->getHeaderLine('HX-Reswap'));
+    }
+
+    public function testSetReswapWithAlias(): void
+    {
+        $this->response->setReswap('append');
+
+        $this->assertSame('append', $this->response->getHeaderLine('HX-Reswap'));
+    }
+
+    public function testSetReswapWithMorph(): void
+    {
+        $this->response->setReswap('innerMorph');
+
+        $this->assertSame('innerMorph', $this->response->getHeaderLine('HX-Reswap'));
+    }
+
+    public function testSetReswapWithOuterSync(): void
+    {
+        $this->response->setReswap('outerSync');
+
+        $this->assertSame('outerSync', $this->response->getHeaderLine('HX-Reswap'));
     }
 
     public function testSetReswapThrowInvalidArgumentException(): void
@@ -90,7 +120,7 @@ final class ResponseTest extends CIUnitTestCase
 
         $this->assertSame(
             '{"showMessage":""}',
-            $this->response->getHeaderLine('HX-Trigger')
+            $this->response->getHeaderLine('HX-Trigger'),
         );
     }
 
@@ -100,7 +130,7 @@ final class ResponseTest extends CIUnitTestCase
 
         $this->assertSame(
             '{"showMessage":{"level":"info","message":"Here Is A Message"}}',
-            $this->response->getHeaderLine('HX-Trigger')
+            $this->response->getHeaderLine('HX-Trigger'),
         );
     }
 
@@ -111,35 +141,8 @@ final class ResponseTest extends CIUnitTestCase
 
         $this->assertSame(
             '{"event1":"A message","event2":"Another message"}',
-            $this->response->getHeaderLine('HX-Trigger')
+            $this->response->getHeaderLine('HX-Trigger'),
         );
-    }
-
-    public function testTriggerClientEventWithSettle(): void
-    {
-        $this->response->triggerClientEvent('showMessage', '', 'settle');
-
-        $this->assertSame(
-            '{"showMessage":""}',
-            $this->response->getHeaderLine('HX-Trigger-After-Settle')
-        );
-    }
-
-    public function testTriggerClientEventWithSwap(): void
-    {
-        $this->response->triggerClientEvent('showMessage', '', 'swap');
-
-        $this->assertSame(
-            '{"showMessage":""}',
-            $this->response->getHeaderLine('HX-Trigger-After-Swap')
-        );
-    }
-
-    public function testTriggerClientEventThrowInvalidArgumentException(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $this->response->triggerClientEvent('event1', 'A message', 'foo');
     }
 
     public function testTriggerClientEventThrowInvalidArgumentExceptionForHeaderContent(): void

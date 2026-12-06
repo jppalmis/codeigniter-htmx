@@ -1,7 +1,7 @@
 <?php
 
-use CodeIgniter\Config\Services;
-use CodeIgniter\Config\View;
+use CodeIgniter\Config\View as ViewConfig;
+use Michalsn\CodeIgniterHtmx\View\View;
 
 if (! function_exists('view_fragment')) {
     /**
@@ -13,14 +13,15 @@ if (! function_exists('view_fragment')) {
      * NOTE: Does not provide any escaping of the data, so that must
      * all be handled manually by the developer.
      *
-     * @param array $options Options for saveData or third-party extensions.
+     * @param list<string>|string  $fragments One or more fragment names.
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $options   Options for saveData or third-party extensions.
      */
-    function view_fragment(string $name, string|array $fragments, array $data = [], array $options = []): string
+    function view_fragment(string $name, array|string $fragments, array $data = [], array $options = []): string
     {
-        $renderer = Services::renderer();
-
-        /** @var View $config */
-        $config   = config(View::class);
+        /** @var View */
+        $renderer = service('renderer');
+        $config   = config(ViewConfig::class);
         $saveData = $config->saveData;
 
         if (array_key_exists('saveData', $options)) {
@@ -29,9 +30,9 @@ if (! function_exists('view_fragment')) {
         }
 
         $options['fragments'] = is_string($fragments)
-            ? array_map('trim', explode(',', $fragments))
+            ? array_map(trim(...), explode(',', $fragments))
             : $fragments;
 
-        return $renderer->setData($data, 'raw')->render($name, $options, $saveData);
+        return $renderer->setData($data, 'raw')->renderFragments($name, $options, $saveData);
     }
 }

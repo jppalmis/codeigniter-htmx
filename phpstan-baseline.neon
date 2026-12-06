@@ -1,0 +1,28 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '''
+				#^Call to deprecated method __construct\(\) of class CodeIgniter\\HTTP\\Response\:
+				4\.5\.0 The param \$config is no longer used\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: src/Config/Services.php
+
+		-
+			message: '''
+				#^Call to deprecated method __construct\(\) of class CodeIgniter\\HTTP\\Response\:
+				4\.5\.0 The param \$config is no longer used\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/HTTP/RedirectResponseTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method __construct\(\) of class CodeIgniter\\HTTP\\Response\:
+				4\.5\.0 The param \$config is no longer used\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/HTTP/ResponseTest.php
